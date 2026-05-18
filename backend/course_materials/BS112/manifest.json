@@ -1,0 +1,45 @@
+{
+  "course": "BS112",
+  "materials": [
+    {
+      "source": "C:\\Users\\username\\Downloads\\BS 112 course outline.doc",
+      "name": "BS 112 course outline.doc",
+      "status": "conversion_needed",
+      "message": "Save this file as .docx or .pptx, then run this script again."
+    },
+    {
+      "source": "C:\\Users\\username\\Downloads\\bs 112 notes.ppt",
+      "name": "bs 112 notes.ppt",
+      "status": "conversion_needed",
+      "message": "Save this file as .docx or .pptx, then run this script again."
+    },
+    {
+      "source": "C:\\Users\\username\\Downloads\\bs112 (3).docx",
+      "name": "bs112 (3).docx",
+      "status": "extracted",
+      "text_file": "C:\\Users\\username\\Downloads\\buse_ai_platform\\buse_platform\\backend\\course_materials\\BS112\\bs112_3.txt",
+      "characters": 1140
+    },
+    {
+      "source": "C:\\Users\\username\\Downloads\\bs112 (2).docx",
+      "name": "bs112 (2).docx",
+      "status": "extracted",
+      "text_file": "C:\\Users\\username\\Downloads\\buse_ai_platform\\buse_platform\\backend\\course_materials\\BS112\\bs112_2.txt",
+      "characters": 1102
+    },
+    {
+      "source": "C:\\Users\\username\\Downloads\\bs112 (1).docx",
+      "name": "bs112 (1).docx",
+      "status": "extracted",
+      "text_file": "C:\\Users\\username\\Downloads\\buse_ai_platform\\buse_platform\\backend\\course_materials\\BS112\\bs112_1.txt",
+      "characters": 1174
+    },
+    {
+      "source": "C:\\Users\\username\\Downloads\\TUTORIAL QUESTIONS bs112.docx",
+      "name": "TUTORIAL QUESTIONS bs112.docx",
+      "status": "extracted",
+      "text_file": "C:\\Users\\username\\Downloads\\buse_ai_platform\\buse_platform\\backend\\course_materials\\BS112\\TUTORIAL_QUESTIONS_bs112.txt",
+      "characters": 2450
+    }
+  ]
+}

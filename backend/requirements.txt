@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+groq
+chromadb
+sentence-transformers
+pypdf
+pydantic
+python-dotenv
+bcrypt
