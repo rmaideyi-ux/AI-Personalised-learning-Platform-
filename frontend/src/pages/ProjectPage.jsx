@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { getProjects, projectFeedbackStream } from '../lib/api.js'
+import { moduleSupportsProject } from '../lib/curriculum.js'
 
 // Extract a section between "## HEADING" markers
 function extractSection(text, heading) {
@@ -38,6 +39,13 @@ export default function ProjectPage({ currentMod, modules, student, online }) {
 
   useEffect(() => {
     if (!mod) return
+    if (!moduleSupportsProject(mod)) {
+      setProjects([])
+      setActiveProject(null)
+      setActiveMilestone(null)
+      setLoading(false)
+      return
+    }
     setLoading(true)
     setActiveProject(null)
     setActiveMilestone(null)
@@ -84,8 +92,25 @@ export default function ProjectPage({ currentMod, modules, student, online }) {
   }
 
   if (!mod) return <div style={{ padding: '1.25rem', color: 'var(--text2)' }}>No course selected.</div>
+  if (!moduleSupportsProject(mod)) {
+    return (
+      <div style={{ padding: '1.25rem', maxWidth: 760 }}>
+        <div style={card}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
+            Projects not required for this course
+          </div>
+          <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--text)', marginBottom: 8 }}>
+            {mod.code}: {mod.name}
+          </div>
+          <p style={{ fontSize: 13, lineHeight: 1.7, color: 'var(--text2)', margin: 0 }}>
+            This module is assessed better through topic lessons, end-of-topic knowledge checks, quizzes, essays, and the end-of-module mock exam. Project work is shown only for practical modules such as programming, software engineering, databases, networking, AI, and cybersecurity.
+          </p>
+        </div>
+      </div>
+    )
+  }
   if (loading) return <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text2)' }}>Loading projects…</div>
-  if (!projects.length) return <div style={{ padding: '1.25rem', color: 'var(--text2)' }}>No projects available for {mod.code}.</div>
+  if (!projects.length) return <div style={{ padding: '1.25rem', color: 'var(--text2)' }}>No project brief has been published yet for {mod.code}.</div>
 
   return (
     <div style={{ padding: '1.25rem', maxWidth: 860, display: 'flex', flexDirection: 'column', gap: 14 }}>

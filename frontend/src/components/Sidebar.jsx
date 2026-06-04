@@ -1,3 +1,5 @@
+import { moduleSupportsProject } from '../lib/curriculum.js'
+
 const NAV = [
   { id:'dashboard', label:'Dashboard',    icon:'🏠' },
   { id:'lecturer',  label:'AI Lecturer',  icon:'🤖' },
@@ -8,6 +10,8 @@ const NAV = [
 ]
 
 export default function Sidebar({ modules, currentMod, view, navigate, progress }) {
+  const projectModules = modules.filter(moduleSupportsProject)
+
   return (
     <aside style={{ width:210, background:'var(--bg)', borderRight:'1px solid var(--border)',
       display:'flex', flexDirection:'column', overflowY:'auto', flexShrink:0 }}>
@@ -24,6 +28,11 @@ export default function Sidebar({ modules, currentMod, view, navigate, progress 
             <span>{n.icon}</span>{n.label}
           </button>
         ))}
+        {projectModules.length === 0 && (
+          <div style={{ padding: '2px 14px 8px 37px', fontSize: 10, color: 'var(--text3)', lineHeight: 1.4 }}>
+            Projects appear only for project-based modules.
+          </div>
+        )}
       </div>
 
       <div style={{ padding:'8px 0' }}>

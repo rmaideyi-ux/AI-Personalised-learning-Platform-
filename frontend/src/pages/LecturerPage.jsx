@@ -6,6 +6,8 @@ const SECTION_DEFS = [
   { key: 'KEY CONCEPTS',       icon: '💡', label: 'Key Concepts',        color: '#87ceeb' },
   { key: 'CLASS EXAMPLE',      icon: '🌍', label: 'Real-World Example',  color: '#90ee90' },
   { key: 'COMMON MISTAKE',     icon: '⚠️', label: 'Watch Out!',          color: '#ffa07a' },
+  { key: 'SUMMARY',            icon: 'S', label: 'Topic Summary',         color: '#c4b5fd' },
+  { key: 'KNOWLEDGE CHECK',    icon: '?', label: 'End-of-Topic Check',    color: '#ffb3de' },
   { key: 'CLASS CHECK',        icon: '✋', label: 'Class Check',          color: '#ffb3de' },
 ]
 
@@ -64,6 +66,12 @@ export default function LecturerPage({
   const [checkInput, setCheckInput]       = useState('')
   const [checkFeedback, setCheckFeedback] = useState('')
 
+  // module mock exam
+  const [mockExamPaper, setMockExamPaper]       = useState('')
+  const [mockExamAnswer, setMockExamAnswer]     = useState('')
+  const [mockExamMarking, setMockExamMarking]   = useState('')
+  const [mockExamLoading, setMockExamLoading]   = useState(false)
+
   const [chatHistory, setChatHistory] = useState([])
   const [error, setError] = useState('')
 
@@ -77,6 +85,9 @@ export default function LecturerPage({
     if (!mod) return
     const t = currentTopic || mod.topics?.[0] || ''
     setLocalTopic(t)
+    setMockExamPaper('')
+    setMockExamAnswer('')
+    setMockExamMarking('')
     resetBoard()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mod?.code, currentTopic])
@@ -204,8 +215,11 @@ Tell this as a vivid story set in Zimbabwe. Use a real company. Make ${firstName
 COMMON MISTAKE:
 "${firstName}, I have to warn you — I have watched so many students lose marks on this exact point." Explain the misconception warmly but clearly. Tell them what to think instead. Be direct and personal.
 
-CLASS CHECK:
-"Alright ${firstName}, here is your moment to show me what you have understood. Think carefully:" then ONE thought-provoking question that requires applying the concept, not just defining it. Do NOT answer it — let them think.`
+SUMMARY:
+Give a short lecturer-style recap of the whole topic. Do not merely repeat the transcript or notes. Explain what matters most, connect the ideas together, and end with one memorable exam phrase ${firstName} can reuse.
+
+KNOWLEDGE CHECK:
+This section is compulsory after every topic lesson. Start with "Alright ${firstName}, before we move to the next topic, here is your knowledge check." Ask ONE thought-provoking question that requires applying this topic, not just defining it. Do NOT answer it — let ${firstName} submit an answer for marking.`
 
   const examPrompt = () =>
     `You are ${firstName}'s exam coach and lecturer at Bindura University. You know their degree (${degName}, Year ${student?.year}) and you want them to ace this topic in the exam.${weakNote}
@@ -228,8 +242,11 @@ Show a real past-style exam question format and model what a HIGH SCORING answer
 COMMON MISTAKE:
 "This mistake has cost students marks in every exam season I have seen." Be direct about what students write vs what they should write.
 
-CLASS CHECK:
-A realistic exam-style practice question for ${firstName} to try right now. Frame it as: "Okay ${firstName}, try this one before your exam:"`
+SUMMARY:
+Give a concise summary of how this topic should appear in an exam answer, including structure, keywords, and how to use examples.
+
+KNOWLEDGE CHECK:
+This section is compulsory after every exam-prep topic. Give a realistic exam-style practice question for ${firstName} to try right now. Frame it as: "Okay ${firstName}, try this one before your exam:" Do NOT answer it — let ${firstName} submit an answer for marking.`
 
   // ── Request lesson from AI ───────────────────────────────────────────────────
   const requestLesson = async (prompt) => {
@@ -258,6 +275,115 @@ A realistic exam-style practice question for ${firstName} to try right now. Fram
 
   const startLesson   = () => { if (!online) { setError('Backend offline — connect to the server to start a lesson.'); return } requestLesson(lessonPrompt()) }
   const getExamTips   = () => { if (!online) { setError('Backend offline — connect to the server to get exam tips.'); return } requestLesson(examPrompt()) }
+
+  const mockExamPrompt = () =>
+    `Create a module mock exam for ${firstName} in ${mod?.name} (${mod?.code}) at Bindura University.
+
+Module topics in order:
+${mod?.topics?.map((t, i) => `Topic ${i + 1}: ${t}`).join('\n')}
+
+Use the uploaded transcript/lecture notes as the main knowledge source. Do not simply copy the transcript; set questions that test whether the student can explain, apply, compare, and evaluate the topics.
+
+Return a clean exam paper only, with:
+MODULE MOCK EXAM
+Duration: 60 minutes
+Total: 50 marks
+Instructions
+Section A: five short-answer questions, 5 marks each
+Section B: two essay/application questions, 12.5 marks each
+Make sure every topic is represented at least once and show marks for each question.`
+
+  const generateMockExam = async () => {
+    if (!online) { setError('Backend offline - connect to the server to generate a mock exam.'); return }
+    setMockExamLoading(true)
+    setMockExamMarking('')
+    setError('')
+    try {
+      const result = await sendChat({
+        message: mockExamPrompt(),
+        module_code: mod.code,
+        topic: mod.name,
+        chat_history: [],
+        student_context: studentContext,
+      })
+      setMockExamPaper(result.answer)
+      setMockExamAnswer('')
+    } catch (e) {
+      setError(`Could not generate mock exam: ${e.message}`)
+    } finally {
+      setMockExamLoading(false)
+    }
+  }
+
+  const submitMockExam = async () => {
+    const answer = mockExamAnswer.trim()
+    if (!answer || !mockExamPaper || !online) return
+    setMockExamLoading(true)
+    setMockExamMarking('')
+    try {
+      const result = await sendChat({
+        message: `Mark ${firstName}'s completed module mock exam immediately.
+
+EXAM PAPER:
+${mockExamPaper}
+
+STUDENT ANSWER:
+${answer}
+
+Return the marking in this exact structure:
+TOTAL MARK: [score]/50 ([percentage]%)
+GRADE: [brief judgement]
+QUESTION-BY-QUESTION COMMENTS:
+For each question, give marks awarded, what was correct, what was missing, and one direct correction.
+MARKING GUIDE:
+Provide the ideal points the student should have included for each question.
+NEXT REVISION PLAN:
+List the exact topics to revise in order, using Topic 1, Topic 2, etc.
+
+Be firm, fair, and specific. Award marks only for what is written.`,
+        module_code: mod.code,
+        topic: mod.name,
+        chat_history: [],
+        student_context: studentContext,
+      })
+      setMockExamMarking(result.answer)
+      const pctMatch = result.answer.match(/\((\d+(?:\.\d+)?)%\)/)
+      if (pctMatch) {
+        const pct = Number(pctMatch[1])
+        const prev = progress[mod.code] || {}
+        updateProgress(mod.code, {
+          ...prev,
+          mockExams: [...(prev.mockExams || []), { score: pct, date: new Date().toISOString() }],
+        })
+      }
+    } catch (e) {
+      setError(`Could not mark mock exam: ${e.message}`)
+    } finally {
+      setMockExamLoading(false)
+    }
+  }
+
+  const downloadMarkedExam = () => {
+    const body = [
+      `${mod.code} ${mod.name} - Marked Mock Exam`,
+      '',
+      'EXAM PAPER',
+      mockExamPaper,
+      '',
+      'STUDENT ANSWER',
+      mockExamAnswer,
+      '',
+      'MARKING GUIDE AND COMMENTS',
+      mockExamMarking || 'Not marked yet.',
+    ].join('\n')
+    const blob = new Blob([body], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${mod.code}-marked-mock-exam.txt`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   // ── Section navigation ───────────────────────────────────────────────────────
   const goNext = () => {
@@ -350,7 +476,7 @@ A realistic exam-style practice question for ${firstName} to try right now. Fram
     setMode('loading')
     try {
       const result = await sendChat({
-        message: `You asked ${firstName} this class check question:\n"${section.content}"\n\n${firstName} answered:\n"${ans}"\n\nEvaluate as their lecturer in 2-3 warm, personal sentences. Start with one of: "✅ Well done, ${firstName}!" / "📝 Good try, ${firstName}!" / "🔄 Let me help you here, ${firstName}..." — then address what they got right and what needs improvement. Be encouraging and specific.`,
+        message: `You asked ${firstName} this end-of-topic knowledge check:\n"${section.content}"\n\n${firstName} answered:\n"${ans}"\n\nEvaluate as their lecturer in 2-3 warm, personal sentences. Start with one of: "✅ Well done, ${firstName}!" / "📝 Good try, ${firstName}!" / "🔄 Let me help you here, ${firstName}..." — then address what they got right, what needs improvement, and whether they are ready to move to the next topic. Be encouraging and specific.`,
         module_code: mod.code,
         topic,
         chat_history: chatHistory,
@@ -405,8 +531,9 @@ A realistic exam-style practice question for ${firstName} to try right now. Fram
   const moduleProgress  = progress[mod.code] || {}
   const mastery         = moduleProgress.mastery?.[topic] || 'average'
   const curSection      = lessonSections[sectionIdx]
-  const isCheckSection  = curSection?.key === 'CLASS CHECK'
+  const isCheckSection  = curSection?.key === 'CLASS CHECK' || curSection?.key === 'KNOWLEDGE CHECK'
   const showHandArea    = (mode === 'lesson' || mode === 'idle' || (mode === 'qa' && !isTyping)) && handState !== HAND_IDLE
+  const transcriptText  = lessonSections.map(s => `${s.label.toUpperCase()}\n${s.content}`).join('\n\n')
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', height: '100%' }}>
@@ -423,7 +550,7 @@ A realistic exam-style practice question for ${firstName} to try right now. Fram
         <div style={{ fontSize: 10, color: 'var(--text2)', marginTop: 4 }}>{moduleProgress.pct || 0}% complete</div>
 
         <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--text3)', letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 16, marginBottom: 6 }}>Topics</div>
-        {mod.topics.map(t => {
+        {mod.topics.map((t, idx) => {
           const lv     = moduleProgress.mastery?.[t] || 'average'
           const active = t === topic
           const lvCol  = lv === 'strong' ? '#059669' : lv === 'weak' ? '#dc2626' : 'var(--text3)'
@@ -435,7 +562,7 @@ A realistic exam-style practice question for ${firstName} to try right now. Fram
               color: active ? 'var(--accent)' : 'var(--text)',
               borderRadius: 'var(--radius-sm)', padding: '7px 9px', marginBottom: 5, cursor: 'pointer',
             }}>
-              <div style={{ fontSize: 12, fontWeight: 700 }}>{t}</div>
+              <div style={{ fontSize: 12, fontWeight: 700 }}>Topic {idx + 1}: {t}</div>
               <div style={{ fontSize: 10, color: lvCol, marginTop: 1 }}>{lv}</div>
             </button>
           )
@@ -469,6 +596,10 @@ A realistic exam-style practice question for ${firstName} to try right now. Fram
           <button onClick={getExamTips} disabled={mode === 'loading' || !online}
             style={{ ...topBtn, opacity: mode === 'loading' || !online ? 0.55 : 1 }}>
             📝 Exam Tips
+          </button>
+          <button onClick={generateMockExam} disabled={mockExamLoading || !online}
+            style={{ ...topBtn, opacity: mockExamLoading || !online ? 0.55 : 1 }}>
+            {mockExamLoading ? 'Preparing...' : 'Module Mock Exam'}
           </button>
           {isSpeaking
             ? <button onClick={() => { window.speechSynthesis?.cancel(); setIsSpeaking(false) }} style={topBtn}>🔇 Mute</button>
@@ -578,6 +709,17 @@ A realistic exam-style practice question for ${firstName} to try right now. Fram
             )}
           </div>
 
+          {lessonSections.length > 0 && (
+            <details open style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, padding: '12px 14px', color: 'rgba(255,255,255,0.78)' }}>
+              <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 800, color: '#c4b5fd', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                Student Transcript
+              </summary>
+              <pre style={{ margin: '10px 0 0', whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 12, lineHeight: 1.7, color: 'rgba(255,255,255,0.72)' }}>
+                {transcriptText}
+              </pre>
+            </details>
+          )}
+
           {/* ── Section nav ── */}
           {mode === 'lesson' && lessonSections.length > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
@@ -591,7 +733,7 @@ A realistic exam-style practice question for ${firstName} to try right now. Fram
                 color:      sectionIdx === lessonSections.length - 2 ? '#ffb3de' : undefined,
                 borderColor:sectionIdx === lessonSections.length - 2 ? 'rgba(255,179,222,0.3)' : undefined,
               }}>
-                {sectionIdx === lessonSections.length - 2 ? '✋ Class Check →' : 'Next →'}
+                {sectionIdx === lessonSections.length - 2 ? 'Knowledge Check →' : 'Next →'}
               </button>
             </div>
           )}
@@ -691,6 +833,57 @@ A realistic exam-style practice question for ${firstName} to try right now. Fram
                       Ask
                     </button>
                   </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {(mockExamPaper || mockExamLoading) && (
+            <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: '1rem', color: 'rgba(255,255,255,0.82)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
+                <div style={{ fontSize: 13, fontWeight: 900, color: '#ffd700', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Module Mock Exam</div>
+                <button onClick={generateMockExam} disabled={mockExamLoading || !online} style={{ ...darkBtn, marginLeft: 'auto', opacity: mockExamLoading || !online ? 0.4 : 1 }}>
+                  New Paper
+                </button>
+                <button onClick={downloadMarkedExam} disabled={!mockExamPaper} style={{ ...darkBtn, opacity: mockExamPaper ? 1 : 0.4 }}>
+                  Download Marked Paper
+                </button>
+              </div>
+
+              {mockExamLoading && (
+                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)', marginBottom: 10 }}>Preparing or marking the mock exam...</div>
+              )}
+
+              {mockExamPaper && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 1fr) minmax(260px, 1fr)', gap: 12 }}>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 800, color: '#87ceeb', marginBottom: 6 }}>Exam Paper</div>
+                    <pre style={{ minHeight: 220, maxHeight: 360, overflow: 'auto', margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 12, lineHeight: 1.6, padding: 12, background: 'rgba(0,0,0,0.22)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8 }}>
+                      {mockExamPaper}
+                    </pre>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 800, color: '#ffb3de', marginBottom: 6 }}>Write Your Answer On The Platform</div>
+                    <textarea
+                      value={mockExamAnswer}
+                      onChange={e => setMockExamAnswer(e.target.value)}
+                      placeholder="Write your full mock exam answer here. Number your answers clearly."
+                      style={{ width: '100%', minHeight: 220, resize: 'vertical', padding: 12, background: 'rgba(0,0,0,0.22)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, color: '#f0ede0', fontSize: 13, lineHeight: 1.6, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
+                    />
+                    <button onClick={submitMockExam} disabled={!mockExamAnswer.trim() || mockExamLoading || !online} style={{ marginTop: 8, width: '100%', padding: '10px 12px', background: '#ffb3de', color: '#7a0040', border: 'none', borderRadius: 8, fontWeight: 900, fontSize: 12, cursor: 'pointer', opacity: mockExamAnswer.trim() && !mockExamLoading && online ? 1 : 0.4 }}>
+                      Submit And Mark Immediately
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {mockExamMarking && (
+                <div style={{ marginTop: 12 }}>
+                  <div style={{ fontSize: 11, fontWeight: 800, color: '#90ee90', marginBottom: 6 }}>Marking Guide, Marks And Comments</div>
+                  <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 12, lineHeight: 1.7, padding: 12, background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(144,238,144,0.25)', borderRadius: 8, color: 'rgba(255,255,255,0.78)' }}>
+                    {mockExamMarking}
+                  </pre>
                 </div>
               )}
             </div>

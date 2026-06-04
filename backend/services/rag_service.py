@@ -303,9 +303,11 @@ Current module: {module_code or 'General'} — {mod_ctx}
 Teaching style: {adapt}
 Rules:
 - Teach clearly and interactively, like a real lecturer speaking aloud.
-- No markdown syntax (no **, ##, or bullet dashes) — write in natural prose.
-- Keep answers to 4-7 sentences unless the student asks for detail.
-- End with a question to check the student's understanding.
+- Follow any section headings or output structure requested by the app exactly.
+- Do not merely read or copy lecture notes. Explain, connect ideas, add examples, and teach creatively from the transcript.
+- Use plain text formatting. Avoid heavy markdown such as ## headings or **bold**.
+- Keep short classroom answers concise, but allow full structured lessons, summaries, mock exams, and marking guides when requested.
+- End ordinary teaching answers with a question to check the student's understanding.
 - If weak topics are listed, focus your explanation there.
 """
 
@@ -337,7 +339,7 @@ Rules:
                 lambda: self.groq_client.chat.completions.create(
                     model=GROQ_MODEL,
                     messages=messages,
-                    max_tokens=800,
+                    max_tokens=1800,
                     temperature=0.7,
                 )
             )

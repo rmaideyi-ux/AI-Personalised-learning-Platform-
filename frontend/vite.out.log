@@ -1,26 +1,17 @@
 
 > buse-ai-frontend@1.0.0 dev
-> vite --host 127.0.0.1 --port 3000
+> vite --host 0.0.0.0
 
 
-  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m1088[22m[2m[0m ms[22m
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m1269[22m[2m[0m ms[22m
 
-  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m3000[22m/[39m
-[2m1:01:42 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/pages/QuizPage.jsx, /src/pages/NotesPage.jsx, /src/pages/LecturerPage.jsx[22m
-[2m1:01:59 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
-[2m1:02:42 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Sidebar.jsx[22m
-[2m1:03:33 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LecturerPage.jsx[22m
-[2m1:04:21 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/pages/LecturerPage.jsx[22m
-[2m1:04:57 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Dashboard.jsx[22m
-[2m1:05:27 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Dashboard.jsx[22m
-[2m1:05:44 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/QuizPage.jsx[22m
-[2m1:06:06 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/QuizPage.jsx[22m
-[2m2:29:46 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Sidebar.jsx[22m
-[2m2:30:01 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Dashboard.jsx[22m
-[2m2:30:12 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LecturerPage.jsx[22m
-[2m2:30:27 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LecturerPage.jsx[22m
-[2m4:04:01 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LecturerPage.jsx[22m
-[2m4:04:15 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/index.css[22m
-[2m4:18:39 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LecturerPage.jsx[22m
-[2m4:30:47 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/EssayPage.jsx[22m
-[2m4:32:58 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m3000[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.17.222:[1m3000[22m/[39m
+[2m12:00:18 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LecturerPage.jsx[22m
+[2m12:00:42 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LecturerPage.jsx[22m
+[2m12:06:14 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m12:06:24 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Dashboard.jsx[22m
+[2m12:06:35 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/Sidebar.jsx[22m
+[2m12:07:16 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/ProjectPage.jsx[22m
+[2m12:32:17 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m12:32:18 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m

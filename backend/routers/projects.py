@@ -101,40 +101,41 @@ PROJECTS: dict[str, list[dict]] = {
     "CS202": [
         {
             "id": "cs202-p1",
-            "title": "Relational Database for a Local Business",
+            "title": "CPU Scheduling Simulator",
             "description": (
-                "Design and implement a normalised relational database for a Zimbabwean SME "
-                "(e.g., a hardware store or pharmacy in Bindura)."
+                "Design a small simulator that compares operating system CPU scheduling "
+                "algorithms such as FCFS, SJF, priority scheduling, and round robin."
             ),
             "objectives": [
-                "Apply normalisation up to 3NF",
-                "Write complex SQL queries including JOINs and aggregates",
-                "Implement integrity constraints and indexes",
+                "Apply process management concepts to a working simulation",
+                "Compare turnaround time, waiting time, and response time",
+                "Explain trade-offs between common scheduling algorithms",
             ],
             "milestones": [
                 {
-                    "id": "m1", "title": "Requirements & ER Diagram",
+                    "id": "m1", "title": "Algorithm Design",
                     "marks": 25,
                     "description": (
-                        "Interview a real or fictitious business owner. Produce an ER "
-                        "diagram with entities, attributes, and relationships. Justify "
-                        "your design decisions."
+                        "Define your process data structure and write pseudocode for at "
+                        "least three CPU scheduling algorithms. Explain the metrics you "
+                        "will calculate."
                     ),
                 },
                 {
-                    "id": "m2", "title": "Schema & Data Loading",
+                    "id": "m2", "title": "Simulator Implementation",
                     "marks": 40,
                     "description": (
-                        "Create tables in SQL with appropriate data types and constraints. "
-                        "Normalise to 3NF. Load at least 20 realistic records per main table."
+                        "Implement the scheduler simulator. It should accept a list of "
+                        "processes and produce waiting time, turnaround time, response time, "
+                        "and a simple schedule trace."
                     ),
                 },
                 {
-                    "id": "m3", "title": "Query Portfolio & Report",
+                    "id": "m3", "title": "Testing & Comparison Report",
                     "marks": 35,
                     "description": (
-                        "Write and document 15 SQL queries ranging from simple SELECT to "
-                        "multi-table JOINs and aggregates. Report your optimisation decisions."
+                        "Test the simulator with at least 5 process sets. Compare the "
+                        "algorithms and explain which performs best under different workloads."
                     ),
                 },
             ],
@@ -225,6 +226,10 @@ DEFAULT_PROJECT = {
     ],
 }
 
+PROJECT_ENABLED_CODES = {
+    "CS101", "CS103", "CS201", "CS202", "CS203", "CS204", "CS205", "CS206", "CS301", "CS302"
+}
+
 # ---------------------------------------------------------------------------
 # AI feedback prompt
 # ---------------------------------------------------------------------------
@@ -277,13 +282,24 @@ class FeedbackRequest(BaseModel):
 @router.get("/")
 async def list_projects(module_code: str = ""):
     code = module_code.upper()
+    if code not in PROJECT_ENABLED_CODES:
+        return {
+            "projects": [],
+            "module_code": code,
+            "project_required": False,
+            "message": "Projects are not required for this module.",
+        }
     projects = PROJECTS.get(code, [DEFAULT_PROJECT])
-    return {"projects": projects, "module_code": code}
+    return {"projects": projects, "module_code": code, "project_required": True}
 
 
 @router.post("/feedback")
 async def project_feedback(req: FeedbackRequest):
     code = req.module_code.upper()
+    if code not in PROJECT_ENABLED_CODES:
+        async def stream_not_required():
+            yield "Projects are not required for this module."
+        return StreamingResponse(stream_not_required(), media_type="text/plain; charset=utf-8")
     all_projects = PROJECTS.get(code, [DEFAULT_PROJECT])
     project = next((p for p in all_projects if p["id"] == req.project_id), DEFAULT_PROJECT)
     milestone = next(

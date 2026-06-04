@@ -1,3 +1,5 @@
+import { moduleSupportsProject } from '../lib/curriculum.js'
+
 export default function Dashboard({ student, modules, progress, navigate, online, ragChunks }) {
   const avgPct = modules.reduce((s, m) => s + (progress[m.code]?.pct || 0), 0) / Math.max(modules.length, 1)
   const avgScore = modules.reduce((s, m) => {
@@ -181,7 +183,9 @@ export default function Dashboard({ student, modules, progress, navigate, online
                 <MiniBtn onClick={() => navigate('lecturer', m)}>Lesson</MiniBtn>
                 <MiniBtn onClick={() => navigate('quiz', m)}>Quiz</MiniBtn>
                 <MiniBtn onClick={() => navigate('essays', m)}>Essay</MiniBtn>
-                <MiniBtn onClick={() => navigate('projects', m)}>Project</MiniBtn>
+                {moduleSupportsProject(m)
+                  ? <MiniBtn onClick={() => navigate('projects', m)}>Project</MiniBtn>
+                  : <Badge>No project</Badge>}
               </div>
             </div>
           )

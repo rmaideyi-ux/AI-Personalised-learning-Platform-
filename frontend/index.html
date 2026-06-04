@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BUSE AI University</title>
-  <meta name="description" content="Bindura University of Science Education — AI-Powered Learning Platform" />
+  <meta name="description" content="Bindura University of Science Education - AI-Powered Learning Platform" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#2563eb" />
 </head>
@@ -13,9 +13,18 @@
   <script type="module" src="/src/main.jsx"></script>
   <script>
     if ('serviceWorker' in navigator) {
+      const isLocalDev = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+
       window.addEventListener('load', () => {
+        if (isLocalDev) {
+          navigator.serviceWorker.getRegistrations()
+            .then((registrations) => registrations.forEach((registration) => registration.unregister()))
+            .catch(console.error);
+          return;
+        }
+
         navigator.serviceWorker.register('/sw.js')
-          .then(() => console.log('✅ Service Worker registered — offline mode enabled'))
+          .then(() => console.log('Service Worker registered - offline mode enabled'))
           .catch(console.error);
       });
     }

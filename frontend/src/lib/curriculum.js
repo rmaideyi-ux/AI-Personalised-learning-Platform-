@@ -27,23 +27,23 @@ export const CURRICULUM = {
     name: 'BSc Computer Science',
     modules: {
       '1-1': [
-        { code: 'CS101', name: 'Introduction to Programming', color: 'blue',   topics: ['Variables & Data Types', 'Control Flow', 'Functions', 'Arrays', 'OOP Basics'] },
+        { code: 'CS101', name: 'Introduction to Programming', color: 'blue', projectBased: true, topics: ['Variables & Data Types', 'Control Flow', 'Functions', 'Arrays', 'OOP Basics'] },
         { code: 'CS102', name: 'Discrete Mathematics',        color: 'amber',  topics: ['Logic & Proofs', 'Set Theory', 'Graph Theory', 'Combinatorics'] },
-        { code: 'CS103', name: 'Computer Architecture',       color: 'green',  topics: ['Binary Systems', 'CPU Architecture', 'Memory Hierarchy', 'I/O Systems'] },
+        { code: 'CS103', name: 'Computer Architecture',       color: 'green', projectBased: true, topics: ['Binary Systems', 'CPU Architecture', 'Memory Hierarchy', 'I/O Systems'] },
       ],
       '2-1': [
-        { code: 'CS201', name: 'Algorithms & Data Structures', color: 'blue',  topics: ['Big-O Notation', 'Sorting Algorithms', 'Trees & Graphs', 'Dynamic Programming'] },
-        { code: 'CS202', name: 'Operating Systems',            color: 'green', topics: ['Process Management', 'Memory Management', 'File Systems', 'Deadlocks'] },
-        { code: 'CS203', name: 'Computer Networks',            color: 'amber', topics: ['OSI Model', 'TCP/IP', 'Routing Protocols', 'Network Security'] },
+        { code: 'CS201', name: 'Algorithms & Data Structures', color: 'blue', projectBased: true, topics: ['Big-O Notation', 'Sorting Algorithms', 'Trees & Graphs', 'Dynamic Programming'] },
+        { code: 'CS202', name: 'Operating Systems',            color: 'green', projectBased: true, topics: ['Process Management', 'Memory Management', 'File Systems', 'Deadlocks'] },
+        { code: 'CS203', name: 'Computer Networks',            color: 'amber', projectBased: true, topics: ['OSI Model', 'TCP/IP', 'Routing Protocols', 'Network Security'] },
       ],
       '2-2': [
-        { code: 'CS204', name: 'Software Engineering',  color: 'blue',  topics: ['SDLC', 'Agile Methods', 'UML Diagrams', 'Testing Strategies'] },
-        { code: 'CS205', name: 'Database Systems',      color: 'green', topics: ['Relational Model', 'SQL', 'Normalisation', 'Transactions'] },
-        { code: 'CS206', name: 'Web Technologies',      color: 'amber', topics: ['HTML/CSS', 'JavaScript', 'REST APIs', 'Frameworks'] },
+        { code: 'CS204', name: 'Software Engineering',  color: 'blue', projectBased: true, topics: ['SDLC', 'Agile Methods', 'UML Diagrams', 'Testing Strategies'] },
+        { code: 'CS205', name: 'Database Systems',      color: 'green', projectBased: true, topics: ['Relational Model', 'SQL', 'Normalisation', 'Transactions'] },
+        { code: 'CS206', name: 'Web Technologies',      color: 'amber', projectBased: true, topics: ['HTML/CSS', 'JavaScript', 'REST APIs', 'Frameworks'] },
       ],
       '3-1': [
-        { code: 'CS301', name: 'Artificial Intelligence', color: 'blue',   topics: ['Search Algorithms', 'Machine Learning', 'Neural Networks', 'NLP Basics'] },
-        { code: 'CS302', name: 'Cybersecurity',           color: 'amber',  topics: ['Cryptography', 'Network Security', 'Ethical Hacking', 'Incident Response'] },
+        { code: 'CS301', name: 'Artificial Intelligence', color: 'blue', projectBased: true, topics: ['Search Algorithms', 'Machine Learning', 'Neural Networks', 'NLP Basics'] },
+        { code: 'CS302', name: 'Cybersecurity',           color: 'amber', projectBased: true, topics: ['Cryptography', 'Network Security', 'Ethical Hacking', 'Incident Response'] },
       ],
     },
   },
@@ -92,4 +92,8 @@ export function getModules(degree, year, sem) {
   const key = `${year}-${sem}`;
   const mods = degData.modules[key] || degData.modules[Object.keys(degData.modules)[0]] || [];
   return { degData, mods };
+}
+
+export function moduleSupportsProject(module) {
+  return Boolean(module?.projectBased);
 }
